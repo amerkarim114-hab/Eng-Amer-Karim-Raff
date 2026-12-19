@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — رفّ | مكتبة على حيطة في نص الليل</title>
+<meta name="description" content="رفّ كتب على حيطة، تسحب كتاب فيتفتح على صفحة. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f4eee2;--dim:#bcb09c;--gold:#e6c37e;--line:#2a2f36;--wood:#7a5233}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#080a0d;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(8,10,13,.85);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--gold);color:#1b1608;font-weight:700}
+  main{max-width:1060px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,25px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #2a3038;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  #scene{display:block;width:100%;height:auto}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(6,8,11,.78);border:1px solid #333a43;padding:4px 10px;border-radius:999px}
+  .book{position:absolute;bottom:0;border-radius:3px 3px 1px 1px;cursor:pointer;transform-origin:bottom center;transition:transform .22s ease,filter .22s ease;box-shadow:inset -3px 0 0 rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .book span{writing-mode:vertical-rl;font-size:10.5px;color:rgba(255,255,255,.82);letter-spacing:.5px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .book:hover{transform:translateY(-10px)}
+  .book.out{transform:translateY(-16px) rotate(-2deg);filter:brightness(1.12)}
+  .book.out span{color:#fff}
+  .page{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:linear-gradient(180deg,#12161b,#0d1115);min-height:120px}
+  .page h3{margin:0 0 6px;font-size:16px;color:var(--gold)}
+  .page p{margin:0;font-size:15.5px;color:#e8e0d1}
+  .page .meta{margin-top:10px;font-size:12.5px;color:var(--dim)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1d232a;border:1px solid #39424c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--gold);color:#fff}
+  button.act.primary{background:var(--gold);color:#1b1608;border-color:var(--gold);font-weight:700}
+  button.act:disabled{opacity:.45;cursor:not-allowed}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:10px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#101418}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--gold)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#efe6d6;color:#191d22;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}.book span{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>رفّ · مكتبة على حيطة في نص الليل</small></div>
+  <nav>
+    <button data-go="s-shelf" class="on">الرفّ</button>
+    <button data-go="s-pages">الصفحات</button>
+    <button data-go="s-saved">المحفوظات</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-shelf" class="on">
+    <h1>رفّ</h1>
+    <p class="lead">رفّ كتب على حيطة في أوضة نايمة، ولمبة صغيرة على اليمين. دوس على أي كتاب يطلع من الرف ويتفتح على صفحة، ولو عجبك صفحة احفظها.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="470" aria-label="رفّ كتب على حيطة"></canvas>
+      <div class="hud">
+        <span id="hudBooks">كتب على الرفّ: 0</span>
+        <span id="hudRead">صفحات مقروءة: 0</span>
+        <span id="hudSaved">محفوظ: 0</span>
+      </div>
+    </div>
+    <div class="page" id="pageBox">
+      <h3 id="pageTitle">لسه ما سحبتش كتاب</h3>
+      <p id="pageText">كل كتاب على الرفّ فيه صفحة واحدة بس، مكتوبة عشان تتفقرأ في دقيقة.</p>
+      <div class="meta" id="pageMeta"></div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnSave" disabled>احفظ الصفحة</button>
+      <button class="act" id="btnClose" disabled>رجّع الكتاب</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+  </section>
+  <section id="s-pages">
+    <h1>الصفحات</h1>
+    <p class="lead">الكتب اللي على الرفّ، وكل واحد فيه إيه. العدد اللي فوق لازم يطابق عدد الكتب اللي على الرفّ فعلاً.</p>
+    <p class="muted" id="pagesCount">كتب على الرفّ: 0</p>
+    <ul class="list" id="pagesList"></ul>
+  </section>
+  <section id="s-saved">
+    <h1>المحفوظات</h1>
+    <p class="lead">الصفحات اللي حفظتها بتتسجل هنا بالوقت، وبتفضل موجودة لما ترجع تاني.</p>
+    <p class="muted" id="savedCount">محفوظ: 0</p>
+    <ul class="list" id="savedList"><li class="muted" id="savedEmpty">لسه ما حفظتش صفحة.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح المحفوظات</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الحيطة والرفوف والنور والظل مرسومين على canvas، والكتب عناصر حقيقية بتتحرك.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه رفّ؟</h3><p>لأن في كتب بتفضل مفتوحة على صفحة واحدة، وباقي الصفحات مش بتتقرا.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>كل كتاب عنصر على الرفّ. لما تدوس عليه بيطلع شوية لبرّا وبيتفتح على صفحته، واللي تحفظه بيتخزن في المتصفح.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>عدّاد الكتب وعدّاد الصفحات المقروءة والمحفوظات كلهم بيقروا من نفس الحالة اللي بترسم الرفّ.</p></div>
+    </div>
+    <footer>Eng Amer Karim — رفّ. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var BOOKS=[
+    {t:'حاجة زي المطرة',c:'#7d3b34',w:26,h:96,x:'رفّ أول، كتاب رفيع',p:'في ليلة مطر، الواحد بيسيب الباب مفتوح شوية عشان يسمع صوت المطرة على البلاط. مش عشان حاجة، بس عشان يفتكر إن حد جاي.'},
+    {t:'اللمبة اللي بتنور',c:'#2f5b52',w:32,h:104,p:'اللمبة الصغيرة اللي في الكوريدور هي أول حاجة بتقولك إنك في البيت. نورها مش كفاية تقرا بيه، بس كفاية تعرف إنك مش لوحدك.'},
+    {t:'شباك مفتوح',c:'#4a3d6b',w:24,h:88,p:'الشباك اللي بيفضل مفتوح في الشتا مش عشان الهوا، عشان الصوت. أي صوت من برّا بيحسّسك إن الدنيا لسه شغالة.'},
+    {t:'سكر زيادة',c:'#8a6a2f',w:30,h:100,p:'فنجان الشاي اللي بيتعمل بإيد حد تاني بيبقى فيه سكر زيادة، وإنت بتشربه ومبتقولش حاجة، عشان الكلام هيبوّظ المزاج.'},
+    {t:'مفتاح قديم',c:'#3c4a5e',w:22,h:84,p:'في درج المطبخ مفتاح قديم مش بتاع أي باب دلوقتي. بيفضل في الدرج عشان حد افتكره مرة وقال "متضيّعوش".'},
+    {t:'آخر مرة',c:'#6d3030',w:28,h:98,p:'آخر مرة قعدنا على السلم، الكلام كان قليل والنور كان أقل. وبرضه فاكرينه أكتر من أي يوم كلامه كتير.'},
+    {t:'قميص على الكرسي',c:'#37543f',w:25,h:92,p:'القميص اللي على الكرسي مش مكوي ومش معلّق. سايبه كده عشان لما ترجع تلاقي حاجة مستنياك متغيّرتش.'},
+    {t:'صوت التلاجة',c:'#4d4a44',w:31,h:102,p:'في نص الليل، صوت التلاجة بيبقى أعلى صوت في البيت. ولما بيسكت لحظة، بتحس إن الوقت وقف مستني حاجة.'},
+    {t:'ورقة على الباب',c:'#7a5a24',w:23,h:86,p:'ورقة صغيرة ملزوقة على الباب بشريط لاصق: "رجعت بدري النهاردة". مكتوبة بإيد مستعجلة، ومحدش شالها من سنين.'}
+  ];
+  var SHELVES=[0.40,0.66,0.92];
+  var read={}, saved=[], openIdx=-1, soundOn=false;
+  var AC=null, master=null, hum=null;
+  var cv=$('scene'), S=cv.getContext('2d'), t=0, motes=[];
+  var stage=cv.parentNode;
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1500);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+
+  /* ---------- canvas scene ---------- */
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(330,Math.min(500,Math.round(w*0.45)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    motes=[];
+    for(var i=0;i<20;i++)motes.push({x:Math.random(),y:Math.random(),v:0.0005+Math.random()*0.0013,a:0.04+Math.random()*0.14});
+    layout();
+  }
+
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  function draw(){
+    var W=cv._w,H=cv._h; t+=0.016;
+
+    /* painted wall */
+    var wall=S.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#e6dccb');wall.addColorStop(0.6,'#d8cdb8');wall.addColorStop(1,'#bfb29a');
+    S.fillStyle=wall;S.fillRect(0,0,W,H);
+
+    /* lamp glow from the right */
+    var lamp=S.createRadialGradient(W*0.93,H*0.10,6,W*0.93,H*0.10,H*1.05);
+    lamp.addColorStop(0,'rgba(255,238,196,.95)');
+    lamp.addColorStop(0.35,'rgba(255,232,182,.30)');
+    lamp.addColorStop(1,'rgba(255,232,182,0)');
+    S.fillStyle=lamp;S.fillRect(0,0,W,H);
+
+    /* plaster speckle + vignette */
+    S.fillStyle='rgba(120,104,80,.05)';
+    for(var i=0;i<90;i++){S.fillRect((i*151.7)%W,(i*97.3)%H,2,2);}
+    var vig=S.createRadialGradient(W*0.5,H*0.45,H*0.2,W*0.5,H*0.5,H*0.95);
+    vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(20,14,8,.35)');
+    S.fillStyle=vig;S.fillRect(0,0,W,H);
+
+    /* floor + skirting */
+    var fy=H*0.955;
+    var fl=S.createLinearGradient(0,fy,0,H);
+    fl.addColorStop(0,'#a8977f');fl.addColorStop(1,'#7d6e59');
+    S.fillStyle=fl;S.fillRect(0,fy,W,H-fy);
+    S.fillStyle='#efe7d8';S.fillRect(0,fy-H*0.028,W,H*0.028);
+    S.strokeStyle='rgba(90,76,56,.45)';S.lineWidth=1;
+    S.beginPath();S.moveTo(0,fy-H*0.028);S.lineTo(W,fy-H*0.028);S.stroke();
+
+    /* shelf boards */
+    SHELVES.forEach(function(fr,si){
+      var y=H*fr, bh=Math.max(9,H*0.022);
+      /* shadow under the board on the wall */
+      var sh=S.createLinearGradient(0,y+bh,0,y+bh+H*0.05);
+      sh.addColorStop(0,'rgba(40,30,18,.30)');sh.addColorStop(1,'rgba(40,30,18,0)');
+      S.fillStyle=sh;S.fillRect(W*0.04,y+bh,W*0.92,H*0.05);
+      /* wood */
+      var wd=S.createLinearGradient(0,y,0,y+bh);
+      wd.addColorStop(0,'#a8763f');wd.addColorStop(0.35,'#8a5c30');wd.addColorStop(1,'#5c3c1e');
+      S.fillStyle=wd;rr(W*0.04,y,W*0.92,bh,3);S.fill();
+      S.strokeStyle='rgba(40,26,12,.55)';S.lineWidth=1;rr(W*0.04,y,W*0.92,bh,3);S.stroke();
+      /* brackets */
+      S.fillStyle='#4d3319';
+      [0.10,0.5,0.90].forEach(function(bx){S.fillRect(W*bx,y+bh,4,H*0.035);});
+      /* warm top highlight */
+      S.fillStyle='rgba(255,226,170,.28)';
+      S.fillRect(W*0.04,y,W*0.92,1.5);
+    });
+
+    /* dust in the lamp light */
+    motes.forEach(function(m,k){
+      m.y-=m.v; m.x+=Math.sin(t*0.5+k)*0.0005;
+      if(m.y<-0.02){m.y=1;m.x=Math.random();}
+      S.beginPath();S.fillStyle='rgba(255,244,206,'+m.a.toFixed(3)+')';
+      S.arc(m.x*W,m.y*H,1.2,0,6.284);S.fill();
+    });
+
+    /* hanging lamp shade, top-right, with a soft sway */
+    var lx=W*0.93, ly=H*0.10, sw=Math.sin(t*0.8)*W*0.004;
+    S.strokeStyle='rgba(60,50,40,.8)';S.lineWidth=1.6;
+    S.beginPath();S.moveTo(lx,0);S.lineTo(lx+sw,ly-H*0.05);S.stroke();
+    var shg=S.createLinearGradient(lx-26,0,lx+26,0);
+    shg.addColorStop(0,'#b0472f');shg.addColorStop(0.5,'#d9704f');shg.addColorStop(1,'#8d3623');
+    S.fillStyle=shg;
+    S.beginPath();
+    S.moveTo(lx+sw-30,ly-H*0.05);S.lineTo(lx+sw+30,ly-H*0.05);
+    S.lineTo(lx+sw+16,ly);S.lineTo(lx+sw-16,ly);
+    S.closePath();S.fill();
+    var bulb=S.createRadialGradient(lx+sw,ly+4,1,lx+sw,ly+4,26);
+    bulb.addColorStop(0,'rgba(255,247,214,1)');bulb.addColorStop(1,'rgba(255,240,190,0)');
+    S.fillStyle=bulb;S.beginPath();S.arc(lx+sw,ly+4,26,0,6.284);S.fill();
+
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- books on the shelves ---------- */
+  function layout(){
+    Array.prototype.slice.call(stage.querySelectorAll('.book')).forEach(function(b){b.remove();});
+    var W=cv._w,H=cv._h;
+    var per=Math.ceil(BOOKS.length/SHELVES.length);
+    BOOKS.forEach(function(bk,idx){
+      var row=Math.floor(idx/per);
+      var inRow=idx%per;
+      var rowCount=Math.min(per,BOOKS.length-row*per);
+      var y=H*SHELVES[row];
+      var slot=(W*0.88)/rowCount;
+      var bw=Math.max(14,Math.min(34,slot*0.62));
+      var bh=Math.min(H*0.24,Math.max(60,bk.h*(W/1040)));
+      var el=document.createElement('div');
+      el.className='book';
+      el.style.background='linear-gradient(180deg,'+bk.c+',rgba(0,0,0,.55))';
+      el.style.width=bw+'px';
+      el.style.height=bh+'px';
+      el.style.right=(W*0.06+slot*inRow+(slot-bw)/2)+'px';
+      el.style.bottom=(H-y)+'px';
+      el.innerHTML='<span>'+bk.t+'</span>';
+      el.title=bk.t;
+      el.addEventListener('click',function(){openBook(idx);});
+      stage.appendChild(el);
+    });
+    updateCounts();
+  }
+
+  function openBook(idx){
+    var bk=BOOKS[idx];
+    Array.prototype.slice.call(stage.querySelectorAll('.book')).forEach(function(b,i){b.classList.remove('out');});
+    var els=stage.querySelectorAll('.book');
+    if(els[idx])els[idx].classList.add('out');
+    openIdx=idx;
+    $('pageTitle').textContent=bk.t;
+    $('pageText').textContent=bk.p;
+    $('pageMeta').textContent='صفحة واحدة · '+(read[bk.t]?'اتقرت قبل كده':'أول مرة');
+    if(!read[bk.t]){read[bk.t]=true;}
+    $('btnSave').disabled=false;
+    $('btnClose').disabled=false;
+    pageSound();
+    updateCounts();
+  }
+
+  function closeBook(){
+    Array.prototype.slice.call(stage.querySelectorAll('.book')).forEach(function(b){b.classList.remove('out');});
+    openIdx=-1;
+    $('pageTitle').textContent='لسه ما سحبتش كتاب';
+    $('pageText').textContent='كل كتاب على الرفّ فيه صفحة واحدة بس، مكتوبة عشان تتفقرأ في دقيقة.';
+    $('pageMeta').textContent='';
+    $('btnSave').disabled=true;
+    $('btnClose').disabled=true;
+  }
+
+  function savePage(){
+    if(openIdx<0){toast('مفيش صفحة مفتوحة');return;}
+    var bk=BOOKS[openIdx];
+    saved.push({t:bk.t,at:clock()});
+    persist(); renderSaved(); pageSound();
+    toast('اتحفظت: '+bk.t);
+  }
+
+  function persist(){try{localStorage.setItem('raff.v1',JSON.stringify(saved));}catch(e){}}
+  function restore(){
+    try{var raw=localStorage.getItem('raff.v1');if(!raw)return;var a=JSON.parse(raw);
+      if(Array.isArray(a))saved=a.filter(function(s){return s&&s.t;});
+    }catch(e){saved=[];}
+  }
+
+  function updateCounts(){
+    var dom=stage.querySelectorAll('.book').length;
+    $('hudBooks').textContent='كتب على الرفّ: '+dom;
+    $('hudRead').textContent='صفحات مقروءة: '+Object.keys(read).length;
+    $('hudSaved').textContent='محفوظ: '+saved.length;
+    $('pagesCount').textContent='كتب على الرفّ: '+dom;
+    $('savedCount').textContent='محفوظ: '+saved.length;
+  }
+
+  function renderPages(){
+    var ul=$('pagesList'); ul.innerHTML='';
+    BOOKS.forEach(function(b){
+      var li=document.createElement('li');
+      var s=document.createElement('span');s.className='t';s.textContent=read[b.t]?'اتقرت':'—';
+      var n=document.createElement('span');n.textContent=b.t;
+      li.appendChild(s);li.appendChild(n);ul.appendChild(li);
+    });
+    updateCounts();
+  }
+
+  function renderSaved(){
+    var ul=$('savedList'); ul.innerHTML='';
+    if(!saved.length){
+      var li=document.createElement('li');li.className='muted';li.textContent='لسه ما حفظتش صفحة.';ul.appendChild(li);
+    }else{
+      saved.slice().reverse().forEach(function(s){
+        var li=document.createElement('li');
+        var a=document.createElement('span');a.className='t';a.textContent=s.at;
+        var b=document.createElement('span');b.textContent=s.t;
+        li.appendChild(a);li.appendChild(b);ul.appendChild(li);
+      });
+    }
+    updateCounts();
+  }
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(AC)return true;
+    var C=window.AudioContext||window.webkitAudioContext; if(!C)return false;
+    AC=new C(); master=AC.createGain(); master.gain.value=0.5; master.connect(AC.destination); return true;
+  }
+  function pageSound(){
+    if(!soundOn||!ensureAudio())return;
+    var now=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(1200,now);
+    o.frequency.exponentialRampToValueAtTime(300,now+0.12);
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.exponentialRampToValueAtTime(0.06,now+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+0.16);
+    o.connect(g);g.connect(master);o.start(now);o.stop(now+0.18);
+  }
+  function startHum(){
+    if(!soundOn||!ensureAudio()||hum)return;
+    hum=AC.createOscillator(); var g=AC.createGain();
+    hum.type='sine'; hum.frequency.value=54; g.gain.value=0;
+    g.gain.linearRampToValueAtTime(0.025,AC.currentTime+1.2);
+    hum.connect(g);g.connect(master);hum.start();
+  }
+  function stopHum(){ if(!hum)return; try{hum.stop();}catch(e){} hum=null; }
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on');});
+      document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+      b.classList.add('on');
+      var el=$(b.getAttribute('data-go')); if(el)el.classList.add('on');
+      if(b.getAttribute('data-go')==='s-pages')renderPages();
+    });
+  });
+  $('btnSave').addEventListener('click',savePage);
+  $('btnClose').addEventListener('click',closeBook);
+  $('btnWipe').addEventListener('click',function(){saved=[];persist();renderSaved();toast('المحفوظات اتمسحت');});
+  $('btnSound').addEventListener('click',function(){
+    soundOn=!soundOn;
+    if(soundOn){ensureAudio();startHum();this.textContent='اقفل الصوت';toast('الصوت شغّال');}
+    else{stopHum();this.textContent='شغّل الصوت';toast('الصوت وقف');}
+  });
+
+  restore(); renderPages(); renderSaved(); resize();
+  window.addEventListener('resize',resize);
+  draw();
+
+  window.__raff={
+    state:function(){
+      var dom=stage.querySelectorAll('.book').length;
+      return {
+        books:BOOKS.length, domBooks:dom,
+        hudBooks:+(($('hudBooks').textContent.match(/\d+/)||['0'])[0]),
+        read:Object.keys(read).length,
+        hudRead:+(($('hudRead').textContent.match(/\d+/)||['0'])[0]),
+        saved:saved.length,
+        hudSaved:+(($('hudSaved').textContent.match(/\d+/)||['0'])[0]),
+        savedRows:$('savedList').querySelectorAll('li').length,
+        open:openIdx,
+        pageTitle:$('pageTitle').textContent
+      };
+    },
+    open:openBook
+  };
+})();
+
+</script>
+</body>
+</html>
