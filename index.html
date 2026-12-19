@@ -155,6 +155,93 @@
 
   function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
 
+  var plan=null;
+
+  function hash(n){ var x=Math.sin(n*12.9898)*43758.5453; return x-Math.floor(x); }
+  function bookColor(h){ var P=['#7d3b34','#2f5b52','#4a3d6b','#8a6a2f','#3c4a5e','#6d3030','#37543f','#4d4a44','#7a5a24','#5b3550','#2d4a4a','#8c5a2b','#3f3a5c','#6b4a2a','#2f4b39']; return P[Math.floor(h*P.length)%P.length]; }
+
+  function buildPlan(W,H){
+    var per=Math.ceil(BOOKS.length/SHELVES.length);
+    var rows=[];
+    for(var r=0;r<SHELVES.length;r++){
+      var y=H*SHELVES[r];
+      var x0=W*0.06, sw=W*0.88;
+      if(r===0) sw = W*0.88 - Math.max(26, W*0.032);   /* leave room for the candle */
+      var reals=[];
+      for(var k=0;k<per;k++){
+        var idx=r*per+k;
+        if(idx>=BOOKS.length) break;
+        var frac=[0.15,0.47,0.79][k];
+        var bw=Math.max(15,Math.min(34,sw*0.045));
+        var bh=Math.min(H*0.235,Math.max(58,BOOKS[idx].h*(W/1040)));
+        reals.push({idx:idx,x:x0+sw*frac,y:y,w:bw,h:bh,c:BOOKS[idx].c,t:BOOKS[idx].t});
+      }
+      /* filler books filling the rest of the shelf */
+      var fills=[];
+      var cursor=x0;
+      while(cursor < x0+sw-8){
+        var fw=9+Math.floor(hash(cursor+r*7)*9);
+        var bh2=Math.min(H*0.225, Math.max(52, (0.78+hash(cursor*1.7+r)*0.22)*H*0.235));
+        var clash=null;
+        for(var j=0;j<reals.length;j++){
+          if(cursor+fw > reals[j].x-3 && cursor < reals[j].x+reals[j].w+3){ clash=reals[j]; break; }
+        }
+        if(clash){ cursor = clash.x+clash.w+3; continue; }
+        fills.push({x:cursor,y:y,w:fw,h:bh2,c:bookColor(hash(cursor*3.1+r*2.3))});
+        cursor += fw+1;
+      }
+      rows.push({y:y,reals:reals,fills:fills,xEnd:x0+sw});
+    }
+    return rows;
+  }
+
+  function drawFiller(b,W,H){
+    var g=S.createLinearGradient(b.x,0,b.x+b.w,0);
+    g.addColorStop(0,b.c); g.addColorStop(0.55,'rgba(255,255,255,.16)'); g.addColorStop(1,'rgba(0,0,0,.45)');
+    S.fillStyle=b.c;
+    rr(b.x,b.y-b.h,b.w,b.h,2); S.fill();
+    S.fillStyle=g; S.fill();
+    S.strokeStyle='rgba(20,14,8,.45)'; S.lineWidth=1;
+    rr(b.x,b.y-b.h,b.w,b.h,2); S.stroke();
+    /* spine bands */
+    S.fillStyle='rgba(255,235,190,.22)';
+    S.fillRect(b.x,b.y-b.h*0.82,b.w,1.2);
+    S.fillRect(b.x,b.y-b.h*0.24,b.w,1.2);
+  }
+
+  function drawStack(x,baseY,W,H,n){
+    var sw=Math.min(W*0.10,58), sh=Math.max(5,H*0.014);
+    for(var i=0;i<n;i++){
+      var c=bookColor(hash(x+i*3.7));
+      S.fillStyle=c;
+      rr(x+ i*2, baseY - (i+1)*sh, sw - i*3, sh-0.8, 1.6); S.fill();
+      S.fillStyle='rgba(255,240,200,.18)';
+      S.fillRect(x+i*2, baseY-(i+1)*sh, sw-i*3, 1);
+      S.strokeStyle='rgba(20,14,8,.4)'; S.lineWidth=1;
+      rr(x+i*2, baseY-(i+1)*sh, sw-i*3, sh-0.8, 1.6); S.stroke();
+    }
+  }
+
+  function drawCandle(x,baseY,W,H){
+    var cw=Math.max(5,W*0.008), chh=Math.max(16,H*0.045);
+    S.fillStyle='#efe3c8';
+    rr(x,baseY-chh,cw,chh,2); S.fill();
+    S.fillStyle='rgba(120,100,70,.35)';
+    S.fillRect(x,baseY-chh,cw*0.35,chh);
+    /* flame with a slow flicker */
+    var fl=0.8+Math.sin(t*7)*0.12+Math.sin(t*13)*0.05;
+    var fy=baseY-chh;
+    var gl=S.createRadialGradient(x+cw/2,fy-4,0.5,x+cw/2,fy-4,26*fl);
+    gl.addColorStop(0,'rgba(255,236,170,.95)');
+    gl.addColorStop(0.35,'rgba(255,196,110,.35)');
+    gl.addColorStop(1,'rgba(255,190,110,0)');
+    S.fillStyle=gl; S.beginPath(); S.arc(x+cw/2,fy-4,26*fl,0,6.284); S.fill();
+    S.beginPath();
+    S.fillStyle='rgba(255,220,140,'+ (0.9*fl).toFixed(2) +')';
+    S.ellipse(x+cw/2, fy-4, 2.4, 6*fl, 0, 0, 6.284);
+    S.fill();
+  }
+
   function draw(){
     var W=cv._w,H=cv._h; t+=0.016;
 
@@ -206,6 +293,14 @@
       S.fillRect(W*0.04,y,W*0.92,1.5);
     });
 
+    /* books filling the shelves + a stack and a candle so it reads as a real shelf */
+    if(plan){
+      plan.forEach(function(row,ri){
+        row.fills.forEach(function(b){ drawFiller(b,cv._w,cv._h); });
+        if(ri===0) drawCandle(row.xEnd+7, row.y, cv._w, cv._h);
+      });
+    }
+
     /* dust in the lamp light */
     motes.forEach(function(m,k){
       m.y-=m.v; m.x+=Math.sin(t*0.5+k)*0.0005;
@@ -236,26 +331,21 @@
   function layout(){
     Array.prototype.slice.call(stage.querySelectorAll('.book')).forEach(function(b){b.remove();});
     var W=cv._w,H=cv._h;
-    var per=Math.ceil(BOOKS.length/SHELVES.length);
-    BOOKS.forEach(function(bk,idx){
-      var row=Math.floor(idx/per);
-      var inRow=idx%per;
-      var rowCount=Math.min(per,BOOKS.length-row*per);
-      var y=H*SHELVES[row];
-      var slot=(W*0.88)/rowCount;
-      var bw=Math.max(14,Math.min(34,slot*0.62));
-      var bh=Math.min(H*0.24,Math.max(60,bk.h*(W/1040)));
-      var el=document.createElement('div');
-      el.className='book';
-      el.style.background='linear-gradient(180deg,'+bk.c+',rgba(0,0,0,.55))';
-      el.style.width=bw+'px';
-      el.style.height=bh+'px';
-      el.style.right=(W*0.06+slot*inRow+(slot-bw)/2)+'px';
-      el.style.bottom=(H-y)+'px';
-      el.innerHTML='<span>'+bk.t+'</span>';
-      el.title=bk.t;
-      el.addEventListener('click',function(){openBook(idx);});
-      stage.appendChild(el);
+    plan=buildPlan(W,H);
+    plan.forEach(function(row){
+      row.reals.forEach(function(bk){
+        var el=document.createElement('div');
+        el.className='book';
+        el.style.background='linear-gradient(180deg,'+bk.c+',rgba(0,0,0,.55))';
+        el.style.width=bk.w+'px';
+        el.style.height=bk.h+'px';
+        el.style.right=(W-bk.x-bk.w)+'px';
+        el.style.bottom=(H-bk.y)+'px';
+        el.innerHTML='<span>'+bk.t+'</span>';
+        el.title=bk.t;
+        el.addEventListener('click',function(){openBook(bk.idx);});
+        stage.appendChild(el);
+      });
     });
     updateCounts();
   }
